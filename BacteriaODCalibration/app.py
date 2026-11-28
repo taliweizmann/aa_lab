@@ -22,7 +22,7 @@ def push_excel_to_github(file_bytes: bytes, commit_message: str) -> tuple[bool, 
     if not GITHUB_TOKEN:
         return False, "GITHUB_TOKEN is not set on server (saved locally & ready for download)."
 
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{EXCEL_FILENAME}"
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/BacteriaODCalibration/{EXCEL_FILENAME}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
