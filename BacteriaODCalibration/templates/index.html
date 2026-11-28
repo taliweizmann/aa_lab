@@ -128,7 +128,7 @@
 <body>
 <div class="card">
     <div class="top-bar">
-        <h1>🧫 AA Lab – OD Dilution Protocol</h1>
+        <h1>🧫 OD Dilution Protocol</h1>
         <a href="/download-excel" class="download-link">⬇ Download Excel</a>
     </div>
     <p style="margin-top:0; color:#52606d;">
@@ -182,9 +182,9 @@
                 {% endfor %}
             </ul>
             <div class="meta-line">
+                <strong>Erlenmeyer Inoculum (10<sup>6</sup> bacteria):</strong> {{ calc.inoculum_vol }} µL from {{ calc.source_label }} |
                 Calibration: {{ "{:,.0f}".format(calc.bact_per_ml) }} bact/mL at Test OD {{ calc.test_od }} |
-                Wanted OD (10<sup>6</sup>/mL): {{ "%.6f"|format(calc.wanted_od) }} |
-                Raw target volume: {{ calc.target_bact_vol }} µL
+                Raw stock vol: {{ calc.target_bact_vol }} µL
             </div>
 
             <table>
