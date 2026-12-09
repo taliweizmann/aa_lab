@@ -3,218 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AA Lab – Bacterial OD Dilution Calculator</title>
+    <title>Inoculum Calculator — Aharoni Lab</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            background-color: #f3f6f4;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f7f6;
             color: #1f2933;
             max-width: 860px;
-            margin: 30px auto;
-            padding: 16px;
+            margin: 32px auto;
+            padding: 0 18px;
         }
         .card {
             background: #ffffff;
             border-radius: 12px;
-            padding: 28px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            padding: 26px 30px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
         }
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-        h1 { margin: 0; font-size: 1.5rem; color: #1b4332; }
-        .download-link {
-            background: #e8f5e9;
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.55rem;
             color: #1b4332;
-            padding: 8px 14px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            border: 1px solid #b7e4c7;
         }
-        .download-link:hover { background: #d8f3dc; }
+        .subtitle {
+            margin: 0 0 22px 0;
+            color: #52606d;
+            font-size: 0.95rem;
+        }
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 16px;
-            margin-top: 16px;
+            margin-bottom: 18px;
         }
-        @media (max-width: 600px) {
-            .form-grid { grid-template-columns: 1fr; }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.92rem;
         }
-        label { font-weight: 600; display: block; margin-bottom: 6px; }
         select, input[type="number"] {
             width: 100%;
+            box-sizing: border-box;
             padding: 10px 12px;
-            font-size: 1rem;
             border: 1px solid #cbd2d9;
             border-radius: 8px;
-            box-sizing: border-box;
-        }
-        .btn-row {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-        button {
-            flex: 1;
-            min-width: 180px;
-            padding: 12px 18px;
             font-size: 1rem;
-            font-weight: 600;
+            background: #fff;
+        }
+        .btn-primary {
+            width: 100%;
+            background-color: #1b4332;
+            color: #ffffff;
             border: none;
             border-radius: 8px;
+            padding: 13px 18px;
+            font-size: 1.02rem;
+            font-weight: 600;
             cursor: pointer;
+            transition: background-color 0.15s ease;
         }
-        .btn-calc { background-color: #2d6a4f; color: white; }
-        .btn-calc:hover { background-color: #1b4332; }
-        .btn-save { background-color: #0077b6; color: white; }
-        .btn-save:hover { background-color: #023e8a; }
+        .btn-primary:hover {
+            background-color: #2d6a4f;
+        }
+        .alert {
+            margin-top: 18px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+        }
         .alert-error {
-            margin-top: 18px;
-            padding: 12px 16px;
-            background: #ffebee;
-            color: #b71c1c;
-            border-left: 5px solid #b71c1c;
-            border-radius: 6px;
+            background-color: #fde8e8;
+            color: #9b1c1c;
+            border-left: 4px solid #e02424;
         }
-        .alert-info {
-            margin-top: 18px;
-            padding: 12px 16px;
-            background: #e0f2fe;
-            color: #075985;
-            border-left: 5px solid #0284c7;
-            border-radius: 6px;
+        .alert-success {
+            background-color: #e1effe;
+            color: #1e429f;
+            border-left: 4px solid #1c64f2;
+        }
+        .alert-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #d97706;
         }
         .protocol-box {
-            margin-top: 24px;
-            padding: 20px;
-            background: #f0fdf4;
+            margin-top: 22px;
+            background-color: #f0fdf4;
             border: 1px solid #bbf7d0;
-            border-left: 6px solid #15803d;
-            border-radius: 8px;
+            border-left: 5px solid #15803d;
+            border-radius: 10px;
+            padding: 20px 22px;
         }
-        .protocol-box h2 { margin-top: 0; font-size: 1.2rem; color: #14532d; }
+        .protocol-box h2 {
+            margin: 0 0 12px 0;
+            font-size: 1.22rem;
+            color: #14532d;
+        }
         .steps-list {
-            margin: 12px 0 0 20px;
-            padding: 0;
-            font-size: 1.08rem;
-            line-height: 1.7;
+            margin: 0 0 14px 0;
+            padding-left: 20px;
+            font-size: 1.04rem;
+            line-height: 1.65;
         }
-        .steps-list li { font-weight: 600; color: #1f2933; }
+        .meta-line {
+            font-size: 0.88rem;
+            color: #3f6212;
+            margin-bottom: 16px;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 18px;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
             font-size: 0.9rem;
-            background: white;
         }
         th, td {
             border: 1px solid #d9e2ec;
-            padding: 8px 10px;
+            padding: 9px 8px;
             text-align: center;
         }
-        th { background: #f1f5f9; font-weight: 600; }
-        .meta-line { font-size: 0.9rem; color: #486581; margin-top: 8px; }
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #334e68;
+        }
+        .highlight-cell {
+            background-color: #dcfce7;
+            font-weight: 700;
+            color: #14532d;
+        }
     </style>
 </head>
 <body>
-<div class="card">
-    <div class="top-bar">
-        <h1>🧫 OD Dilution Protocol</h1>
-        <a href="/download-excel" class="download-link">⬇ Download Excel</a>
-    </div>
-    <p style="margin-top:0; color:#52606d;">
-        Select a strain from <code>BacteriaODCalibration.xlsx</code> and enter the measured OD<sub>600</sub> to get exact pipetting volumes (10<sup>6</sup> bact/mL target, ≥20 µL minimum volume).
-    </p>
+    <div class="card">
+        <h1>Inoculum Calculator (10<sup>6</sup> Bacteria &rarr; 100 mL Erlenmeyer)</h1>
+        <p class="subtitle">Select a calibrated bacterial strain and enter the measured OD<sub>600</sub> to compute the minimal-tube dilution protocol and log the run to Excel.</p>
 
-    <form method="POST">
-        <div class="form-grid">
-            <div>
-                <label for="bacteria">Bacterial Strain:</label>
-                <select id="bacteria" name="bacteria" required>
-                    {% for s in strains %}
-                        <option value="{{ s.name }}" {% if s.name == selected_strain %}selected{% endif %}>
-                            {{ s.name }}{% if not s.is_calibrated %} (not calibrated yet){% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
+        <form method="POST">
+            <div class="form-grid">
+                <div>
+                    <label for="strain">Bacterial Strain:</label>
+                    <select id="strain" name="strain" required>
+                        {% for s in strains %}
+                            <option value="{{ s.name }}" {% if s.name == selected_strain_name %}selected{% endif %}>
+                                {{ s.name }}{% if not s.is_calibrated %} (Uncalibrated){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="current_od">Measured Current OD<sub>600</sub>:</label>
+                    <input type="number" id="current_od" name="current_od" step="any" min="0.0001"
+                           value="{{ current_od_input }}" placeholder="e.g. 0.65" required>
+                </div>
             </div>
-            <div>
-                <label for="current_od">Measured Current OD:</label>
-                <input type="number" id="current_od" name="current_od" step="any" min="0.0001"
-                       placeholder="e.g. 0.94" value="{{ current_od }}" required>
-            </div>
-        </div>
 
-        <div class="btn-row">
-            <button type="submit" name="action" value="calculate" class="btn-calc">Calculate Protocol</button>
-            <button type="submit" name="action" value="save_excel" class="btn-save">
-                💾 Calculate & Save Row to Excel ({{ calc.date if calc else 'Today' }})
+            <button type="submit" class="btn-primary">
+                Calculate &amp; Save to Excel ({{ today }})
             </button>
-        </div>
-    </form>
+        </form>
 
-    {% if error %}
-        <div class="alert-error"><strong>Error:</strong> {{ error }}</div>
-    {% endif %}
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
 
-    {% if save_status %}
-        <div class="alert-info">
-            <strong>Excel Log ({{ calc.date }}):</strong> {{ save_status.message }}
-            — <a href="/download-excel">Download updated .xlsx</a>
-        </div>
-    {% endif %}
-
-    {% if calc %}
-        <div class="protocol-box">
-            <h2>Pipetting Instructions for {{ calc.bacteria }} (Current OD = {{ calc.current_od }})</h2>
-            <ul class="steps-list">
-                {% for step in calc.steps %}
-                    <li>{{ step }}</li>
-                {% endfor %}
-            </ul>
-            <div class="meta-line">
-                <strong>Erlenmeyer Inoculum (10<sup>6</sup> bacteria):</strong> {{ calc.inoculum_vol }} µL from {{ calc.source_label }} |
-                Calibration: {{ "{:,.0f}".format(calc.bact_per_ml) }} bact/mL at Test OD {{ calc.test_od }} |
-                Raw stock vol: {{ calc.target_bact_vol }} µL
+        {% if save_status %}
+            <div class="alert {% if save_ok %}alert-success{% else %}alert-warning{% endif %}">
+                <strong>Excel Log:</strong> {{ save_status }}
             </div>
+        {% endif %}
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tube 1 Bact (µL)</th>
-                        <th>Tube 1 PBS (µL)</th>
-                        <th>Tube 2 from T1 (µL)</th>
-                        <th>Tube 2 PBS (µL)</th>
-                        <th>Tube 3 from T2 (µL)</th>
-                        <th>Tube 3 PBS (µL)</th>
-                        <th>Tube 4 from T3 (µL)</th>
-                        <th>Tube 4 PBS (µL)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>{{ calc.t1_bact }}</strong></td>
-                        <td>{{ calc.t1_pbs }}</td>
-                        <td><strong>{{ calc.t2_from_t1 }}</strong></td>
-                        <td>{{ calc.t2_pbs }}</td>
-                        <td><strong>{{ calc.t3_from_t2 }}</strong></td>
-                        <td>{{ calc.t3_pbs }}</td>
-                        <td><strong>{{ calc.t4_from_t3 }}</strong></td>
-                        <td>{{ calc.t4_pbs }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    {% endif %}
-</div>
+        {% if calc %}
+            <div class="protocol-box">
+                <h2>Pipetting Instructions for {{ calc.bacteria }} (Current OD = {{ calc.current_od }})</h2>
+                <ul class="steps-list">
+                    {% for step in calc.steps %}
+                        <li><strong>{{ step }}</strong></li>
+                    {% endfor %}
+                </ul>
+
+                <div class="meta-line">
+                    <strong>Erlenmeyer Inoculum (10<sup>6</sup> bacteria):</strong> {{ calc.inoculum_vol }} µL from {{ calc.source_label }} |
+                    Calibration: {{ "{:,.0f}".format(calc.bact_per_ml) }} bact/mL at Test OD {{ calc.test_od }} |
+                    Raw stock vol: {{ calc.target_bact_vol }} µL
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Inoculum Vol (µL)</th>
+                            <th>Tube 1 Bact (µL)</th>
+                            <th>Tube 1 PBS (µL)</th>
+                            <th>Tube 2 from T1 (µL)</th>
+                            <th>Tube 2 PBS (µL)</th>
+                            <th>Tube 3 from T2 (µL)</th>
+                            <th>Tube 3 PBS (µL)</th>
+                            <th>Tube 4 from T3 (µL)</th>
+                            <th>Tube 4 PBS (µL)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="highlight-cell">{{ calc.inoculum_vol }}</td>
+                            <td>{{ calc.t1_bact }}</td>
+                            <td>{{ calc.t1_pbs }}</td>
+                            <td>{{ calc.t2_from_t1 }}</td>
+                            <td>{{ calc.t2_pbs }}</td>
+                            <td>{{ calc.t3_from_t2 }}</td>
+                            <td>{{ calc.t3_pbs }}</td>
+                            <td>{{ calc.t4_from_t3 }}</td>
+                            <td>{{ calc.t4_pbs }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
 </body>
 </html>
