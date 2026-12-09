@@ -1,7 +1,8 @@
 import base64
+from datetime import date
 import os
 import requests
-from flask import Flask, Response, render_template, request
+from flask import Flask, render_template, request
 from dilution_logic import (
     EXCEL_FILENAME,
     append_result_to_workbook,
@@ -11,99 +12,89 @@ from dilution_logic import (
 
 app = Flask(__name__)
 
-# Optional GitHub sync settings (configured via Render Environment Variables)
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
-GITHUB_REPO = os.environ.get("GITHUB_REPO", "taliweizmann/aa_lab").strip()
-GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "taliweizmann/aa_lab")
+GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main")
+GITHUB_FILE_PATH = f"BacteriaODCalibration/{EXCEL_FILENAME}"
 
 
 def push_excel_to_github(file_bytes: bytes, commit_message: str) -> tuple[bool, str]:
-    """Commit and push the updated BacteriaODCalibration.xlsx directly to GitHub."""
+    """Update BacteriaODCalibration.xlsx in GitHub via the Contents API."""
     if not GITHUB_TOKEN:
-        return False, "GITHUB_TOKEN is not set on server (saved locally & ready for download)."
+        return (
+            False,
+            "Saved locally in server session only (set GITHUB_TOKEN in Render to persist to GitHub).",
+        )
 
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/BacteriaODCalibration/{EXCEL_FILENAME}"
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_FILE_PATH}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
     }
 
-    # 1. Fetch current file SHA from GitHub
+    # Fetch current file SHA required by GitHub API for updates
     get_resp = requests.get(api_url, headers=headers, params={"ref": GITHUB_BRANCH}, timeout=15)
     if get_resp.status_code != 200:
-        return False, f"Could not fetch file SHA from GitHub ({get_resp.status_code})."
+        return False, f"GitHub fetch failed ({get_resp.status_code}): {get_resp.text}"
 
-    sha = get_resp.json()["sha"]
-
-    # 2. Upload updated Excel content
+    sha = get_resp.json().get("sha")
     payload = {
         "message": commit_message,
-        "content": base64.b64encode(file_bytes).decode("ascii"),
+        "content": base64.b64encode(file_bytes).decode("utf-8"),
         "sha": sha,
         "branch": GITHUB_BRANCH,
     }
+
     put_resp = requests.put(api_url, headers=headers, json=payload, timeout=15)
     if put_resp.status_code in (200, 201):
-        return True, f"Saved directly to GitHub ({GITHUB_REPO}/{EXCEL_FILENAME})!"
-    return False, f"GitHub update failed ({put_resp.status_code}): {put_resp.text}"
+        return True, f"Saved directly to GitHub ({GITHUB_REPO}/{GITHUB_FILE_PATH})!"
+    return False, f"GitHub save failed ({put_resp.status_code}): {put_resp.text}"
 
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    strains = load_strains()
-    strain_map = {s["name"]: s for s in strains}
-
-    selected_strain = strains[0]["name"] if strains else ""
-    current_od_str = ""
+    strains = load_strains(EXCEL_FILENAME)
+    selected_strain_name = strains[0]["name"] if strains else ""
+    current_od_input = ""
     calc = None
     error = None
     save_status = None
+    save_ok = False
 
     if request.method == "POST":
-        selected_strain = request.form.get("bacteria", "")
-        current_od_str = request.form.get("current_od", "").strip()
-        action = request.form.get("action", "calculate")
+        selected_strain_name = request.form.get("strain", "").strip()
+        current_od_input = request.form.get("current_od", "").strip()
 
         try:
-            if selected_strain not in strain_map:
+            current_od = float(current_od_input)
+            strain_obj = next((s for s in strains if s["name"] == selected_strain_name), None)
+            if not strain_obj:
                 raise ValueError("Please select a valid bacterial strain.")
-            current_od = float(current_od_str)
-            calc = calculate_protocol(strain_map[selected_strain], current_od)
 
-            if action == "save_excel":
-                updated_bytes = append_result_to_workbook(calc)
-                ok, msg = push_excel_to_github(
-                    updated_bytes,
-                    f"Log {calc['bacteria']} (OD={calc['current_od']}) on {calc['date']}",
-                )
-                save_status = {"ok": ok, "message": msg}
-
+            # Calculate protocol and immediately append row to Excel & push to GitHub
+            calc = calculate_protocol(strain_obj, current_od)
+            updated_bytes = append_result_to_workbook(calc, EXCEL_FILENAME)
+            save_ok, save_status = push_excel_to_github(
+                updated_bytes,
+                f"Log {calc['bacteria']} (OD={calc['current_od']}) on {calc['date']}",
+            )
         except ValueError as exc:
             error = str(exc)
+        except Exception as exc:
+            error = f"Unexpected error: {exc}"
 
     return render_template(
         "index.html",
         strains=strains,
-        selected_strain=selected_strain,
-        current_od=current_od_str,
+        selected_strain_name=selected_strain_name,
+        current_od_input=current_od_input,
         calc=calc,
         error=error,
         save_status=save_status,
-        github_connected=bool(GITHUB_TOKEN),
-    )
-
-
-@app.route("/download-excel")
-def download_excel():
-    """Download the current BacteriaODCalibration.xlsx file."""
-    with open(EXCEL_FILENAME, "rb") as f:
-        data = f.read()
-    return Response(
-        data,
-        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f"attachment; filename={EXCEL_FILENAME}"},
+        save_ok=save_ok,
+        today=date.today().isoformat(),
     )
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    app.run(debug=True, host="0.0.0.0", port=5000)
